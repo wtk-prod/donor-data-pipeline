@@ -1,8 +1,10 @@
 # donor-data-pipeline
 
+[![tests](https://github.com/wtk-prod/donor-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/wtk-prod/donor-data-pipeline/actions/workflows/ci.yml)
+
 Pipeline de données de donateurs fictifs pour le marketing par e-mail : qualité des contacts, consentement, segments et tests A/B dans Odoo.
 
-> **Statut : en construction.** Étape en cours : mise en place (paquet Python, tests, intégration continue).
+> **Statut : en construction.** Étape terminée : mise en place (paquet Python, tests, intégration continue).
 
 ## Le problème
 
@@ -10,7 +12,7 @@ Une association qui collecte des dons par plusieurs formulaires en ligne accumul
 
 ## Feuille de route
 
-- [ ] Mise en place : paquet Python, tests, intégration continue
+- [x] Mise en place : paquet Python, tests, intégration continue
 - [ ] Règles de validité et jeu de données fictif
 - [ ] Mesure de la qualité des données (DAMA-DMBOK2)
 - [ ] Nettoyage, consentement (RGPD), doublons
