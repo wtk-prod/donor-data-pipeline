@@ -4,9 +4,18 @@ Cas choisis par partitions d'équivalence et analyse des valeurs limites
 (syllabus ISTQB CTFL v4.0, sections 4.2.1 et 4.2.2).
 """
 
+from datetime import date
+
 import pytest
 
-from donorpipe.validite import est_email_valide, telephone_e164
+from donorpipe.validite import (
+    date_naissance,
+    est_email_valide,
+    est_naissance_plausible,
+    telephone_e164,
+)
+
+AUJOURD_HUI = date(2026, 11, 30)
 
 
 @pytest.mark.parametrize(
@@ -43,3 +52,36 @@ def test_email(valeur, attendu):
 )
 def test_telephone(valeur, attendu):
     assert telephone_e164(valeur) == attendu
+
+
+@pytest.mark.parametrize(
+    "valeur, attendu",
+    [
+        ("12/03/1985", date(1985, 3, 12)),
+        ("1/3/1985", None),
+        (" 12/03/1985", None),
+        ("1985-03-12", None),
+        ("", None),
+        (None, None),
+        ("28/02/2023", date(2023, 2, 28)),
+        ("29/02/2023", None),
+        ("29/02/2024", date(2024, 2, 29)),
+        ("30/02/2024", None),
+        ("30/04/1985", date(1985, 4, 30)),
+        ("31/04/1985", None),
+    ],
+)
+def test_date_au_format_du_formulaire(valeur, attendu):
+    assert date_naissance(valeur) == attendu
+
+
+@pytest.mark.parametrize(
+    "naissance, attendu",
+    [
+        (date(1985, 3, 12), True),
+        (date(1885, 3, 12), False),
+        (date(2030, 1, 1), False),
+    ],
+)
+def test_naissance_plausible(naissance, attendu):
+    assert est_naissance_plausible(naissance, AUJOURD_HUI) is attendu

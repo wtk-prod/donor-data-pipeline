@@ -5,6 +5,7 @@ ou la valeur lue, ou None si la valeur est invalide.
 """
 
 import re
+from datetime import date
 
 import phonenumbers
 
@@ -37,3 +38,27 @@ def telephone_e164(valeur: str | None) -> str | None:
     return phonenumbers.format_number(
         numero, phonenumbers.PhoneNumberFormat.E164
     )
+
+
+DATE_JJ_MM_AAAA = re.compile(r"\d{2}/\d{2}/\d{4}", re.ASCII)
+AGE_MAXIMUM = 120  # choix du projet
+
+
+def date_naissance(valeur: str | None) -> date | None:
+    """Lire une date au format du formulaire de don, jj/mm/aaaa, ou None."""
+    if valeur is None or not DATE_JJ_MM_AAAA.fullmatch(valeur):
+        return None
+    try:
+        return date.strptime(valeur, "%d/%m/%Y")
+    except ValueError:
+        return None
+
+
+def age(naissance: date, aujourd_hui: date) -> int:
+    """Renvoyer l'âge en années complètes."""
+    return aujourd_hui.year - naissance.year
+
+
+def est_naissance_plausible(naissance: date, aujourd_hui: date) -> bool:
+    """Dire si l'âge est compris entre 0 et AGE_MAXIMUM ans."""
+    return 0 <= age(naissance, aujourd_hui) <= AGE_MAXIMUM
