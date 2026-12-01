@@ -28,6 +28,7 @@ Python 3.14, pytest, ruff, GitHub Actions. Les autres s'ajoutent à chaque étap
 - Structure `src/`, que la documentation de pytest recommande, pour tester le paquet installé.
 - Tests et style vérifiés à chaque push par GitHub Actions.
 - Historique en Conventional Commits, un commit par changement.
+- Colonnes des données fictives reprises des formulaires publics : voir [ADR 1](docs/adr/adr-001.md).
 
 ## Lancer le projet
 
