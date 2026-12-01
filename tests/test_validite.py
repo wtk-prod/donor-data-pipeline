@@ -85,3 +85,16 @@ def test_date_au_format_du_formulaire(valeur, attendu):
 )
 def test_naissance_plausible(naissance, attendu):
     assert est_naissance_plausible(naissance, AUJOURD_HUI) is attendu
+
+
+@pytest.mark.parametrize(
+    "naissance, attendu",
+    [
+        (date(2026, 11, 30), True),
+        (date(2026, 12, 1), False),
+        (date(1905, 12, 1), True),
+        (date(1905, 11, 30), False),
+    ],
+)
+def test_naissance_plausible_aux_limites(naissance, attendu):
+    assert est_naissance_plausible(naissance, AUJOURD_HUI) is attendu

@@ -56,7 +56,10 @@ def date_naissance(valeur: str | None) -> date | None:
 
 def age(naissance: date, aujourd_hui: date) -> int:
     """Renvoyer l'âge en années complètes."""
-    return aujourd_hui.year - naissance.year
+    annees = aujourd_hui.year - naissance.year
+    if (aujourd_hui.month, aujourd_hui.day) < (naissance.month, naissance.day):
+        annees -= 1  # anniversaire pas encore passé cette année
+    return annees
 
 
 def est_naissance_plausible(naissance: date, aujourd_hui: date) -> bool:
