@@ -9,9 +9,12 @@ from datetime import date
 import pytest
 
 from donorpipe.validite import (
+    chiffres_numero_rn,
+    cle_numero_rn,
     date_naissance,
     est_email_valide,
     est_naissance_plausible,
+    est_numero_rn_valide,
     telephone_e164,
 )
 
@@ -98,3 +101,43 @@ def test_naissance_plausible(naissance, attendu):
 )
 def test_naissance_plausible_aux_limites(naissance, attendu):
     assert est_naissance_plausible(naissance, AUJOURD_HUI) is attendu
+
+
+@pytest.mark.parametrize(
+    "base, ne_apres_1999, attendu",
+    [
+        ("420122051", False, "81"),
+        ("850730033", False, "28"),
+        ("050312124", True, "59"),
+    ],
+)
+def test_cle_selon_le_registre_national(base, ne_apres_1999, attendu):
+    assert cle_numero_rn(base, ne_apres_1999) == attendu
+
+
+@pytest.mark.parametrize(
+    "valeur, attendu",
+    [
+        ("8507300332", None),
+        ("85073003328", "85073003328"),
+        ("850730033280", None),
+        ("42.01.22.051-81", "42012205181"),
+        ("85073003328x", None),
+    ],
+)
+def test_chiffres_du_numero(valeur, attendu):
+    assert chiffres_numero_rn(valeur) == attendu
+
+
+@pytest.mark.parametrize(
+    "valeur, attendu",
+    [
+        ("42.01.22.051-81", True),
+        ("05031212459", True),
+        ("85073003327", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_numero_rn(valeur, attendu):
+    assert est_numero_rn_valide(valeur) is attendu

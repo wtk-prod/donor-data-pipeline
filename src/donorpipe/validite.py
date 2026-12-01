@@ -65,3 +65,41 @@ def age(naissance: date, aujourd_hui: date) -> int:
 def est_naissance_plausible(naissance: date, aujourd_hui: date) -> bool:
     """Dire si l'âge est compris entre 0 et AGE_MAXIMUM ans."""
     return 0 <= age(naissance, aujourd_hui) <= AGE_MAXIMUM
+
+
+ONZE_CHIFFRES = re.compile(r"\d{11}", re.ASCII)
+
+
+def chiffres_numero_rn(valeur: str | None) -> str | None:
+    """Renvoyer les onze chiffres d'un numéro du Registre national, ou None.
+
+    Seuls les séparateurs espace, point et tiret sont acceptés.
+    """
+    if valeur is None:
+        return None
+    chiffres = re.sub(r"[ .-]", "", valeur)
+    return chiffres if ONZE_CHIFFRES.fullmatch(chiffres) else None
+
+
+def cle_numero_rn(base: str, ne_apres_1999: bool) -> str:
+    """Calculer le nombre de contrôle des neuf premiers chiffres.
+
+    Règle du Registre national : 97 moins le reste de la division par 97.
+    Pour une personne née après 1999, on ajoute le chiffre 2 devant les
+    neuf chiffres.
+    """
+    nombre = int(("2" if ne_apres_1999 else "") + base)
+    return f"{97 - nombre % 97:02d}"
+
+
+def est_numero_rn_valide(valeur: str | None) -> bool:
+    """Dire si la clé d'un numéro du Registre national est juste.
+
+    Le siècle de naissance n'est pas dans le numéro : on accepte la clé
+    calculée selon l'une ou l'autre règle.
+    """
+    chiffres = chiffres_numero_rn(valeur)
+    if chiffres is None:
+        return False
+    base, cle = chiffres[:9], chiffres[9:]
+    return cle in (cle_numero_rn(base, False), cle_numero_rn(base, True))
