@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.14"
 license = "MIT"
 authors = [{ name = "Nzevo Kevin Wete" }]
+dependencies = [
+    "phonenumbers>=9.0",
+]
 
 [project.urls]
 Source = "https://github.com/wtk-prod/donor-data-pipeline"
