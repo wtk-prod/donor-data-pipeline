@@ -11,6 +11,7 @@ requires-python = ">=3.14"
 license = "MIT"
 authors = [{ name = "Nzevo Kevin Wete" }]
 dependencies = [
+    "faker>=40.63",
     "phonenumbers>=9.0",
 ]
 
