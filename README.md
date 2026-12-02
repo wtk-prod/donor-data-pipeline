@@ -44,3 +44,5 @@ pytest
 ## Auteur
 
 Nzevo Kevin Wete · Licence MIT : voir [LICENSE](LICENSE).
+
+La liste des codes postaux (`reference/codes_postaux_be.csv`) garde sa propre licence, CC BY-NC 4.0 : voir [docs/SOURCES.md](docs/SOURCES.md).
