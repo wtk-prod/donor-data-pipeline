@@ -1,8 +1,17 @@
 """Tester le générateur de données fictives."""
 
-from donorpipe.fictif import DATE_REFERENCE, lire_codes_postaux, personnes
+import random
+
+from donorpipe.fictif import (
+    COLONNES_DONS,
+    DATE_REFERENCE,
+    lignes_dons,
+    lire_codes_postaux,
+    personnes,
+)
 from donorpipe.validite import (
     age,
+    date_naissance,
     est_email_valide,
     est_numero_rn_valide,
     telephone_e164,
@@ -39,3 +48,28 @@ def test_personnes_valides_selon_le_chapitre_2():
             ordre_impair = int(p.numero_rn[6:9]) % 2 == 1
             assert ordre_impair == (p.genre == "M")
         assert (p.code_postal, p.localite) in adresses
+
+
+FORMULAIRE = "Don en ligne (rGive)"
+
+
+def test_colonnes_des_dons_selon_le_releve(releve):
+    champs = [champ for champ, _ in releve[FORMULAIRE]]
+    assert COLONNES_DONS == ["type_don", "montant", *champs]
+
+
+def test_dons_au_format_du_formulaire(releve):
+    obligatoires = [champ for champ, oui in releve[FORMULAIRE] if oui]
+    dons = lignes_dons(personnes(200, seed=3), random.Random(3))
+
+    for ligne in dons:
+        for champ in obligatoires:
+            assert ligne[champ], f"Champ obligatoire vide : {champ}"
+
+        assert ligne["civility"] in {"Mme", "M", "X"}
+        assert ligne["montant"] >= 1
+
+        if ligne["phone"]:
+            assert telephone_e164(ligne["phone"]) is not None
+        if ligne["birthdate"]:
+            assert date_naissance(ligne["birthdate"]) is not None

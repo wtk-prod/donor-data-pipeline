@@ -21,6 +21,28 @@ PROVINCES_WALLONNES = {
     "Province du Luxembourg",
     "Province de Namur",
 }
+COLONNES_DONS = [
+    "type_don",
+    "montant",
+    "is_company",
+    "company_name",
+    "be_legal_form",
+    "be_company_number",
+    "email",
+    "civility",
+    "lastname",
+    "firstname",
+    "donator_address1",
+    "donator_address22",
+    "zip",
+    "donator_address3",
+    "city",
+    "country",
+    "phone",
+    "birthdate",
+    "be_registration_number",
+    "optin_all",
+]
 
 
 @dataclass
@@ -127,3 +149,67 @@ def personnes(nombre: int, seed: int) -> list[Personne]:
         _generer_personne(noms, rues, hasard, adresses, plus_jeune, plus_vieux)
         for _ in range(nombre)
     ]
+
+
+def montant(type_don: str, hasard: random.Random) -> int:
+    """Tirer un montant proposé, ou parfois un montant libre."""
+    if type_don == "one-off":
+        proposes = [40, 60, 100, 200]
+        maximum = 500
+    else:
+        proposes = [9, 12, 15, 35]
+        maximum = 50
+
+    if hasard.random() < 0.8:
+        return hasard.choice(proposes)
+    return hasard.randint(1, maximum)
+
+
+def parfois(valeur: str, part: float, hasard: random.Random) -> str:
+    """Renvoyer la valeur pour une part des personnes, sinon une chaîne vide.
+
+    Sert aux champs facultatifs : tout le monde ne les remplit pas.
+    """
+    if hasard.random() < part:
+        return valeur
+    return ""
+
+
+def mobile_belge(chiffres: str) -> str:
+    """Écrire un mobile comme une personne le tape : 0470 12 34 56."""
+    return f"0{chiffres[:3]} {chiffres[3:5]} {chiffres[5:7]} {chiffres[7:]}"
+
+
+def _formater_don(
+    p: Personne, civilites: dict[str, str], hasard: random.Random
+) -> dict:
+    type_don = hasard.choice(["one-off", "regular"])
+    optin = "1" if hasard.random() < 0.7 else "0"
+    return {
+        "type_don": type_don,
+        "montant": montant(type_don, hasard),
+        "is_company": "0",
+        "company_name": "",
+        "be_legal_form": "",
+        "be_company_number": "",
+        "email": p.email,
+        "civility": civilites[p.genre],
+        "lastname": p.nom,
+        "firstname": p.prenom,
+        "donator_address1": p.rue,
+        "donator_address22": p.maison,
+        "zip": p.code_postal,
+        "donator_address3": "",
+        "city": p.localite,
+        "country": "BE",
+        "phone": parfois(mobile_belge(p.mobile), 0.6, hasard),
+        "birthdate": parfois(f"{p.naissance:%d/%m/%Y}", 0.4, hasard),
+        "be_registration_number": parfois(p.numero_rn, 0.2, hasard),
+        "optin_all": optin,
+    }
+
+
+def lignes_dons(gens: list[Personne], hasard: random.Random) -> list[dict]:
+    """Mettre chaque personne au format du formulaire de don."""
+    civilites = {"F": "Mme", "M": "M", "X": "X"}
+    return [_formater_don(p, civilites, hasard) for p in gens]
