@@ -32,6 +32,14 @@ CSV, sans modification. Elle est dans `reference/codes_postaux_be.csv`.
 | Dernière modification | 31/03/2026 |
 | Lignes | 2 761 |
 
+## Les personnes fictives
+
+- Prénoms et noms de famille : bibliothèque Faker, locale `fr_BE`. Selon son code source, ce sont les 500 prénoms féminins, les 500 prénoms masculins et les 500 noms de famille les plus fréquents en Wallonie en 2022, d'après Statbel.
+- Noms de rue : Faker, locale `fr_FR`, car `fr_BE` n'en fournit pas.
+- E-mails : Faker, méthode `safe_email`, sur les domaines `example.com`, `example.net` et `example.org`, réservés par la RFC 2606.
+- Codes postaux et localités : la liste d'ODWB ci-dessus, limitée à la Wallonie et à Bruxelles.
+- Dates de naissance, mobiles et numéros du Registre national : tirés au hasard. Un mobile ou un numéro tiré peut exister ; il ne sert jamais à contacter quelqu'un.
+
 ## Inconnu
 
 - Le format réel des exports de rGive et du site : colonnes de date, d'identifiant et de montant.
