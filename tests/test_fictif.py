@@ -1,10 +1,14 @@
 """Tester le générateur de données fictives."""
 
+import csv
 import random
 
 from donorpipe.fictif import (
     COLONNES_DONS,
+    COLONNES_NEWSLETTER,
+    COLONNES_PETITION,
     DATE_REFERENCE,
+    ecrire_exports,
     lignes_dons,
     lire_codes_postaux,
     personnes,
@@ -73,3 +77,30 @@ def test_dons_au_format_du_formulaire(releve):
             assert telephone_e164(ligne["phone"]) is not None
         if ligne["birthdate"]:
             assert date_naissance(ligne["birthdate"]) is not None
+
+
+def test_colonnes_petition_et_newsletter_selon_le_releve(releve):
+    petition = [champ for champ, _ in releve["Pétition (SPIP)"]]
+    newsletter = [champ for champ, _ in releve["Newsletter (SPIP)"]]
+    assert COLONNES_PETITION == petition
+    assert COLONNES_NEWSLETTER == newsletter
+
+
+def lire(chemin):
+    with open(chemin, encoding="utf-8", newline="") as fichier:
+        return list(csv.DictReader(fichier))
+
+
+def test_meme_seed_memes_fichiers(tmp_path):
+    ecrire_exports(tmp_path / "a", seed=42)
+    ecrire_exports(tmp_path / "b", seed=42)
+    for nom in ["dons", "petition", "newsletter"]:
+        fichier_a = (tmp_path / "a" / f"{nom}.csv").read_bytes()
+        assert fichier_a == (tmp_path / "b" / f"{nom}.csv").read_bytes()
+
+
+def test_nombre_de_lignes(tmp_path):
+    ecrire_exports(tmp_path, seed=42)
+    assert len(lire(tmp_path / "dons.csv")) == 600
+    assert len(lire(tmp_path / "petition.csv")) == 400
+    assert len(lire(tmp_path / "newsletter.csv")) == 300

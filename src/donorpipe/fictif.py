@@ -1,4 +1,7 @@
-"""Générer des personnes fictives."""
+"""Générer des exports fictifs des trois formulaires publics.
+
+Les colonnes viennent du relevé du chapitre 1 (docs/releve_formulaires.md).
+"""
 
 import csv
 import random
@@ -42,6 +45,24 @@ COLONNES_DONS = [
     "birthdate",
     "be_registration_number",
     "optin_all",
+]
+COLONNES_PETITION = [
+    "email",
+    "prenom",
+    "nom",
+    "civilite",
+    "mobile",
+    "date_naissance",
+    "subscribe",
+]
+COLONNES_NEWSLETTER = [
+    "civilite",
+    "email",
+    "prenom",
+    "nom",
+    "mobile",
+    "code_postal",
+    "pays",
 ]
 
 
@@ -213,3 +234,97 @@ def lignes_dons(gens: list[Personne], hasard: random.Random) -> list[dict]:
     """Mettre chaque personne au format du formulaire de don."""
     civilites = {"F": "Mme", "M": "M", "X": "X"}
     return [_formater_don(p, civilites, hasard) for p in gens]
+
+
+def ecrire_csv(
+    chemin: Path,
+    colonnes: list[str],
+    lignes: list[dict[str, object]],
+) -> None:
+    """Écrire les lignes dans un fichier CSV, avec une ligne d'en-tête."""
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    with chemin.open("w", encoding="utf-8", newline="") as fichier:
+        ecrivain = csv.DictWriter(fichier, fieldnames=colonnes)
+        ecrivain.writeheader()
+        ecrivain.writerows(lignes)
+
+
+def mobile_international(chiffres: str) -> str:
+    """Écrire un mobile au format du libellé de la newsletter."""
+    return f"+32 {chiffres[:3]} {chiffres[3:6]} {chiffres[6:]}"
+
+
+def _ligne_petition(
+    p: Personne,
+    civilites: dict[str, str],
+    hasard: random.Random,
+) -> dict[str, object]:
+    subscribe = "oui" if hasard.random() < 0.6 else "non"
+    return {
+        "email": p.email,
+        "prenom": p.prenom,
+        "nom": p.nom,
+        "civilite": civilites[p.genre],
+        "mobile": parfois(f"+32{p.mobile}", 0.5, hasard),
+        "date_naissance": f"{p.naissance:%d/%m/%Y}",
+        "subscribe": subscribe,
+    }
+
+
+def lignes_petition(
+    gens: list[Personne],
+    hasard: random.Random,
+) -> list[dict[str, object]]:
+    """Mettre chaque personne au format du formulaire de pétition."""
+    civilites = {"F": "Mme", "M": "M.", "X": "Autre"}
+    return [_ligne_petition(p, civilites, hasard) for p in gens]
+
+
+def _ligne_newsletter(
+    p: Personne,
+    civilites: dict[str, str],
+    hasard: random.Random,
+) -> dict[str, object]:
+    return {
+        "civilite": civilites[p.genre],
+        "email": p.email,
+        "prenom": p.prenom,
+        "nom": p.nom,
+        "mobile": parfois(mobile_international(p.mobile), 0.4, hasard),
+        "code_postal": parfois(p.code_postal, 0.7, hasard),
+        "pays": "Belgique",
+    }
+
+
+def lignes_newsletter(
+    gens: list[Personne],
+    hasard: random.Random,
+) -> list[dict[str, object]]:
+    """Mettre chaque personne au format du formulaire de newsletter."""
+    civilites = {"F": "Femme", "M": "Homme", "X": "Autre"}
+    return [_ligne_newsletter(p, civilites, hasard) for p in gens]
+
+
+def ecrire_exports(dossier: Path, seed: int) -> None:
+    """Écrire les trois exports fictifs dans le dossier."""
+    hasard = random.Random(seed)
+    gens = personnes(1000, seed)
+    exports: list[tuple[str, list[str], list[dict[str, object]]]] = [
+        ("dons", COLONNES_DONS, lignes_dons(hasard.sample(gens, 600), hasard)),
+        (
+            "petition",
+            COLONNES_PETITION,
+            lignes_petition(hasard.sample(gens, 400), hasard),
+        ),
+        (
+            "newsletter",
+            COLONNES_NEWSLETTER,
+            lignes_newsletter(hasard.sample(gens, 300), hasard),
+        ),
+    ]
+    for nom, colonnes, lignes in exports:
+        ecrire_csv(dossier / f"{nom}.csv", colonnes, lignes)
+
+
+if __name__ == "__main__":
+    ecrire_exports(RACINE / "data" / "out", seed=42)
