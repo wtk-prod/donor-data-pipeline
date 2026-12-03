@@ -304,27 +304,119 @@ def lignes_newsletter(
     civilites = {"F": "Femme", "M": "Homme", "X": "Autre"}
     return [_ligne_newsletter(p, civilites, hasard) for p in gens]
 
+ERREURS = {
+    "dons": {
+        "obligatoire vide": ["email", "lastname", "firstname", "zip", "city"],
+        "e-mail invalide": ["email"],
+        "téléphone invalide": ["phone"],
+        "date invalide": ["birthdate"],
+        "numéro RN invalide": ["be_registration_number"],
+        "localité incohérente": ["city"],
+    },
+    "petition": {
+        "obligatoire vide": ["email", "prenom", "nom", "date_naissance"],
+        "e-mail invalide": ["email"],
+        "téléphone invalide": ["mobile"],
+        "date invalide": ["date_naissance"],
+        "doublon": ["email"],
+    },
+    "newsletter": {
+        "obligatoire vide": ["email", "prenom", "nom"],
+        "e-mail invalide": ["email"],
+        "téléphone invalide": ["mobile"],
+        "code postal inconnu": ["code_postal"],
+        "doublon": ["email"],
+    },
+}
+PART_ERREURS = 0.02
+
+
+def abimer(
+    type_erreur: str, ligne: dict, colonne: str, hasard: random.Random
+) -> str:
+    """Renvoyer la valeur de la colonne, abîmée selon le type d'erreur."""
+    valeur = ligne[colonne]
+    if type_erreur == "obligatoire vide":
+        return ""
+    if type_erreur == "e-mail invalide":
+        return valeur.replace("@", " @")
+    if type_erreur == "téléphone invalide":
+        return valeur + "9"
+    if type_erreur == "date invalide":
+        jour, mois, annee = valeur.split("/")
+        return f"{annee}-{mois}-{jour}"
+    if type_erreur == "numéro RN invalide":
+        cle = (int(valeur[9:]) + hasard.randint(1, 3)) % 100
+        return f"{valeur[:9]}{cle:02d}"
+    if type_erreur == "localité incohérente":
+        adresses = lire_codes_postaux()
+        du_code = {v for c, v in adresses if c == ligne["zip"]}
+        return hasard.choice([v for c, v in adresses if v not in du_code])
+    if type_erreur == "code postal inconnu":
+        return "0999"
+    raise ValueError(f"type d'erreur inconnu : {type_erreur}")
+
+
+def injecter_erreurs(
+    nom: str, lignes: list[dict], hasard: random.Random
+) -> list[dict]:
+    """Abîmer quelques lignes et renvoyer la liste des erreurs injectées.
+
+    Une ligne reçoit au plus une erreur. Une erreur de format ne touche
+    qu'une valeur remplie.
+    """
+    nombre = round(len(lignes) * PART_ERREURS)
+    touchees = set()
+    anomalies = []
+    for type_erreur, colonnes in ERREURS[nom].items():
+        for _ in range(nombre):
+            colonne = hasard.choice(colonnes)
+            candidates = [
+                i
+                for i, ligne in enumerate(lignes)
+                if i not in touchees and ligne[colonne]
+            ]
+            i = hasard.choice(candidates)
+            touchees.add(i)
+            if type_erreur == "doublon":
+                lignes.append(dict(lignes[i]))
+                i = len(lignes) - 1
+                touchees.add(i)
+            else:
+                lignes[i][colonne] = abimer(
+                    type_erreur, lignes[i], colonne, hasard
+                )
+            anomalies.append(
+                {
+                    "fichier": nom,
+                    "ligne": i + 1,
+                    "colonne": colonne,
+                    "type": type_erreur,
+                }
+            )
+    return anomalies
 
 def ecrire_exports(dossier: Path, seed: int) -> None:
-    """Écrire les trois exports fictifs dans le dossier."""
+    """Écrire les trois exports fictifs et la liste des erreurs injectées."""
     hasard = random.Random(seed)
     gens = personnes(1000, seed)
-    exports: list[tuple[str, list[str], list[dict[str, object]]]] = [
-        ("dons", COLONNES_DONS, lignes_dons(hasard.sample(gens, 600), hasard)),
-        (
-            "petition",
+    exports = {
+        "dons": (COLONNES_DONS, lignes_dons(hasard.sample(gens, 600), hasard)),
+        "petition": (
             COLONNES_PETITION,
             lignes_petition(hasard.sample(gens, 400), hasard),
         ),
-        (
-            "newsletter",
+        "newsletter": (
             COLONNES_NEWSLETTER,
             lignes_newsletter(hasard.sample(gens, 300), hasard),
         ),
-    ]
-    for nom, colonnes, lignes in exports:
+    }
+    anomalies = []
+    for nom, (colonnes, lignes) in exports.items():
+        anomalies += injecter_erreurs(nom, lignes, hasard)
         ecrire_csv(dossier / f"{nom}.csv", colonnes, lignes)
-
-
-if __name__ == "__main__":
-    ecrire_exports(RACINE / "data" / "out", seed=42)
+    ecrire_csv(
+        dossier / "_anomalies.csv",
+        ["fichier", "ligne", "colonne", "type"],
+        anomalies,
+    )
