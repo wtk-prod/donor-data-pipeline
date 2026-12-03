@@ -304,6 +304,7 @@ def lignes_newsletter(
     civilites = {"F": "Femme", "M": "Homme", "X": "Autre"}
     return [_ligne_newsletter(p, civilites, hasard) for p in gens]
 
+
 ERREURS = {
     "dons": {
         "obligatoire vide": ["email", "lastname", "firstname", "zip", "city"],
@@ -395,6 +396,7 @@ def injecter_erreurs(
                 }
             )
     return anomalies
+
 
 def ecrire_exports(dossier: Path, seed: int) -> None:
     """Écrire les trois exports fictifs et la liste des erreurs injectées."""
