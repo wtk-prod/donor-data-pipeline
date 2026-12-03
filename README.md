@@ -4,7 +4,7 @@
 
 Pipeline de données de donateurs fictifs pour le marketing par e-mail : qualité des contacts, consentement, segments et tests A/B dans Odoo.
 
-> **Statut : en construction.** Étape terminée : mise en place (paquet Python, tests, intégration continue).
+> **Statut : en construction.** Étape terminée : règles de validité et données fictives.
 
 ## Le problème
 
@@ -13,15 +13,15 @@ Une association qui collecte des dons par plusieurs formulaires en ligne accumul
 ## Feuille de route
 
 - [x] Mise en place : paquet Python, tests, intégration continue
-- [ ] Règles de validité et jeu de données fictif
-- [ ] Mesure de la qualité des données (DAMA-DMBOK2)
+- [x] Règles de validité et jeu de données fictif
+- [ ] Mesure de la qualité des données (DAMA-DMBOK2||ISO)
 - [ ] Nettoyage, consentement (RGPD), doublons
 - [ ] Segments en SQL
 - [ ] Synchronisation avec Odoo et tests A/B des e-mails
 
 ## Technologies
 
-Python 3.14, pytest, ruff, GitHub Actions. Les autres s'ajoutent à chaque étape.
+Python 3.14, pytest, ruff, GitHub Actions, phonenumbers, Faker. Les autres s'ajoutent à chaque étape.
 
 ## Choix techniques
 
@@ -39,6 +39,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e . --group dev
 pytest
+python -m donorpipe.fictif
 ```
 
 ## Auteur
